@@ -10,9 +10,9 @@ dotenv.config();
 
 const app = express();
 
-// =====================
+// =======================================
 // Middleware
-// =====================
+// =======================================
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -22,31 +22,34 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: function (origin, callback) {
+      // Allow requests with no origin (Postman, curl, etc.)
       if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
+        return callback(null, true);
       }
+
+      return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
 app.use(express.json());
 
-// =====================
+// =======================================
 // Routes
-// =====================
+// =======================================
 
 app.use("/api/stocks", stockRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/ai", aiRoutes);
 
-// =====================
-// Home
-// =====================
+// =======================================
+// Home Route
+// =======================================
 
 app.get("/", (req, res) => {
   res.json({
@@ -55,9 +58,9 @@ app.get("/", (req, res) => {
   });
 });
 
-// =====================
-// 404
-// =====================
+// =======================================
+// 404 Route
+// =======================================
 
 app.use((req, res) => {
   res.status(404).json({
@@ -66,9 +69,9 @@ app.use((req, res) => {
   });
 });
 
-// =====================
+// =======================================
 // Error Handler
-// =====================
+// =======================================
 
 app.use((err, req, res, next) => {
   console.error(err);
@@ -79,12 +82,22 @@ app.use((err, req, res, next) => {
   });
 });
 
-// =====================
-// Start Server
-// =====================
+// =======================================
+// Server
+// =======================================
 
 const PORT = process.env.PORT || 8787;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on ${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
+
+  console.log(
+    "Polygon:",
+    process.env.POLYGON_API_KEY ? "Loaded ✅" : "Missing ❌"
+  );
+
+  console.log(
+    "OpenRouter:",
+    process.env.OPENROUTER_API_KEY ? "Loaded ✅" : "Missing ❌"
+  );
 });
