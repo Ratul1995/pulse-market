@@ -6,134 +6,88 @@ import stockRoutes from "./routes/stocks.js";
 import newsRoutes from "./routes/news.js";
 import aiRoutes from "./routes/ai.js";
 
-
 dotenv.config();
-
 
 const app = express();
 
-
-// =====================
+// ======================
 // Middleware
-// =====================
+// ======================
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
-    methods: [
-      "GET",
-      "POST",
-      "PUT",
-      "DELETE"
-    ],
-    credentials:true,
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
   })
 );
 
-
 app.use(express.json());
 
-
-
-// =====================
+// ======================
 // Routes
-// =====================
+// ======================
 
 app.use("/api/stocks", stockRoutes);
-
 app.use("/api/news", newsRoutes);
-
 app.use("/api/ai", aiRoutes);
 
+// ======================
+// Home Route
+// ======================
 
-
-// =====================
-// Home
-// =====================
-
-app.get("/",(req,res)=>{
-
-res.json({
-
-success:true,
-
-message:"🚀 Pulse Market API Running"
-
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "🚀 Pulse Market API Running",
+  });
 });
 
+// ======================
+// 404 Route
+// ======================
+
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: "Route Not Found",
+  });
 });
 
+// ======================
+// Global Error Handler
+// ======================
 
+app.use((err, req, res, next) => {
+  console.error(err);
 
-// =====================
-// 404 Handler
-// =====================
-
-app.use((req,res)=>{
-
-res.status(404).json({
-
-success:false,
-
-error:"Route Not Found"
-
+  res.status(500).json({
+    success: false,
+    error: err.message,
+  });
 });
 
-});
-
-
-
-// =====================
-// Error Handler
-// =====================
-
-app.use((err,req,res,next)=>{
-
-console.error(err);
-
-
-res.status(500).json({
-
-success:false,
-
-error:err.message
-
-});
-
-
-});
-
-
-
-// =====================
+// ======================
 // Server
-// =====================
+// ======================
 
 const PORT = process.env.PORT || 8787;
 
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
 
-app.listen(PORT,()=>{
+  console.log(
+    "Polygon:",
+    process.env.POLYGON_API_KEY ? "Loaded ✅" : "Missing ❌"
+  );
 
+  console.log(
+    "OpenRouter:",
+    process.env.OPENROUTER_API_KEY ? "Loaded ✅" : "Missing ❌"
+  );
 
-console.log(
-`🚀 Server running on http://localhost:${PORT}`
-);
-
-
-console.log(
-"Polygon:",
-process.env.POLYGON_API_KEY
-? "Loaded ✅"
-:"Missing ❌"
-);
-
-
-console.log(
-"OpenRouter:",
-process.env.OPENROUTER_API_KEY
-? "Loaded ✅"
-:"Missing ❌"
-);
-
-
+  console.log(
+    "Client URL:",
+    process.env.CLIENT_URL || "http://localhost:5173"
+  );
 });
