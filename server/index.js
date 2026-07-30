@@ -10,31 +10,43 @@ dotenv.config();
 
 const app = express();
 
-// ======================
+// =====================
 // Middleware
-// ======================
+// =====================
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://pulse-market-lac.vercel.app",
+];
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
 
 app.use(express.json());
 
-// ======================
+// =====================
 // Routes
-// ======================
+// =====================
 
 app.use("/api/stocks", stockRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/ai", aiRoutes);
 
-// ======================
-// Home Route
-// ======================
+// =====================
+// Home
+// =====================
 
 app.get("/", (req, res) => {
   res.json({
@@ -43,9 +55,9 @@ app.get("/", (req, res) => {
   });
 });
 
-// ======================
-// 404 Route
-// ======================
+// =====================
+// 404
+// =====================
 
 app.use((req, res) => {
   res.status(404).json({
@@ -54,9 +66,9 @@ app.use((req, res) => {
   });
 });
 
-// ======================
-// Global Error Handler
-// ======================
+// =====================
+// Error Handler
+// =====================
 
 app.use((err, req, res, next) => {
   console.error(err);
@@ -67,27 +79,12 @@ app.use((err, req, res, next) => {
   });
 });
 
-// ======================
-// Server
-// ======================
+// =====================
+// Start Server
+// =====================
 
 const PORT = process.env.PORT || 8787;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-
-  console.log(
-    "Polygon:",
-    process.env.POLYGON_API_KEY ? "Loaded ✅" : "Missing ❌"
-  );
-
-  console.log(
-    "OpenRouter:",
-    process.env.OPENROUTER_API_KEY ? "Loaded ✅" : "Missing ❌"
-  );
-
-  console.log(
-    "Client URL:",
-    process.env.CLIENT_URL || "http://localhost:5173"
-  );
+  console.log(`🚀 Server running on ${PORT}`);
 });
