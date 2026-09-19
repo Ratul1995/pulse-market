@@ -22,7 +22,7 @@ export const askAI = async (req, res) => {
     console.log("Prompt:", prompt);
 
     const completion = await client.chat.completions.create({
-     model: "openrouter/free",
+     model: "inclusionai/ling-3.0-flash-vl:free",
 
       messages: [
         {
